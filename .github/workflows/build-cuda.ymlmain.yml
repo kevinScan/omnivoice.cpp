@@ -1,4 +1,4 @@
-name: Build OmniVoice CUDA (Windows)
+name: Build OmniVoice CUDA + Vulkan (Windows)
 
 on:
   workflow_dispatch:
@@ -20,12 +20,17 @@ jobs:
         with:
           cuda: "13.3.0"
 
-      - name: Configure and Build (MSVC + Ninja + CUDA 13.3 for GTX 1650)
+      - name: Install Vulkan SDK
+        uses: humbletim/install-vulkan-sdk@v1.2
+        with:
+          version: "1.4.309.0"
+
+      - name: Configure and Build (MSVC + Ninja + CUDA 13.3 + Vulkan)
         shell: cmd
         run: |
           mkdir build
           cd build
-          cmake .. -G "Ninja Multi-Config" -DBUILD_SHARED_LIBS=ON -DGGML_CPU_ALL_VARIANTS=ON -DGGML_CUDA=ON -DGGML_BACKEND_DL=ON -DCMAKE_CUDA_ARCHITECTURES=75 -DCMAKE_CUDA_FLAGS="-allow-unsupported-compiler"
+          cmake .. -G "Ninja Multi-Config" -DBUILD_SHARED_LIBS=ON -DGGML_CPU_ALL_VARIANTS=ON -DGGML_CUDA=ON -DGGML_VULKAN=ON -DGGML_BACKEND_DL=ON -DCMAKE_CUDA_ARCHITECTURES=75 -DCMAKE_CUDA_FLAGS="-allow-unsupported-compiler"
           cmake --build . --config Release -j 4
 
       - name: Package binaries and CUDA runtime DLLs
@@ -41,5 +46,5 @@ jobs:
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: omnivoice-tts-win-cuda
+          name: omnivoice-tts-win-cuda-vulkan
           path: dist/
