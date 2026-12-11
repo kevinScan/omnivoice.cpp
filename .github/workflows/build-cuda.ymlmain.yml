@@ -5,7 +5,7 @@ on:
 
 jobs:
   build:
-    runs-on: windows-latest
+    runs-on: windows-2022
     steps:
       - name: Checkout code with submodules
         uses: actions/checkout@v4
@@ -16,11 +16,11 @@ jobs:
         uses: ilammy/msvc-dev-cmd@v1
 
       - name: Setup CUDA Toolkit
-        uses: Jimver/cuda-toolkit@v0.2.21
+        uses: Jimver/cuda-toolkit@master
         with:
-          cuda: "12.6.0"
+          cuda: "13.3.0"
 
-      - name: Configure and Build (MSVC + Ninja + CUDA for GTX 1650)
+      - name: Configure and Build (MSVC + Ninja + CUDA 13.3 for GTX 1650)
         shell: cmd
         run: |
           mkdir build
