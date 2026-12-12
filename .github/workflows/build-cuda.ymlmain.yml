@@ -1,4 +1,4 @@
-name: Build OmniVoice CUDA + Vulkan (Windows)
+name: Build OmniVoice CUDA + Vulkan (Windows)v1
 
 on:
   workflow_dispatch:
