@@ -25,12 +25,34 @@ jobs:
         with:
           version: "1.4.309.0"
 
+      - name: Install SPIRV-Headers via vcpkg
+        shell: pwsh
+        run: |
+          $vcpkgRoot = if ($env:VCPKG_INSTALLATION_ROOT) { $env:VCPKG_INSTALLATION_ROOT } else { "C:\vcpkg" }
+          & "$vcpkgRoot\vcpkg.exe" install spirv-headers:x64-windows
+          $installedDir = "$vcpkgRoot\installed\x64-windows"
+          "VCPKG_INSTALLED_DIR=$installedDir" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "CMAKE_TOOLCHAIN_FILE=$vcpkgRoot\scripts\buildsystems\vcpkg.cmake" | Out-File -FilePath $env:GITHUB_ENV -Append
+
       - name: Configure and Build (MSVC + Ninja + CUDA 13.3 + Vulkan)
         shell: cmd
         run: |
+          if exist build rmdir /s /q build
           mkdir build
           cd build
-          cmake .. -G "Ninja Multi-Config" -DBUILD_SHARED_LIBS=ON -DGGML_CPU_ALL_VARIANTS=ON -DGGML_CUDA=ON -DGGML_VULKAN=ON -DGGML_BACKEND_DL=ON -DCMAKE_CUDA_ARCHITECTURES=75 -DCMAKE_CUDA_FLAGS="-allow-unsupported-compiler"
+          cmake .. ^
+            -G "Ninja Multi-Config" ^
+            -DCMAKE_TOOLCHAIN_FILE="%CMAKE_TOOLCHAIN_FILE%" ^
+            -DVCPKG_TARGET_TRIPLET=x64-windows ^
+            -DCMAKE_PREFIX_PATH="%VCPKG_INSTALLED_DIR%;%VULKAN_SDK%" ^
+            -DBUILD_SHARED_LIBS=ON ^
+            -DGGML_CPU_ALL_VARIANTS=ON ^
+            -DGGML_CUDA=ON ^
+            -DGGML_VULKAN=ON ^
+            -DGGML_BACKEND_DL=ON ^
+            -DGGML_CCACHE=OFF ^
+            -DCMAKE_CUDA_ARCHITECTURES=75 ^
+            -DCMAKE_CUDA_FLAGS="-allow-unsupported-compiler"
           cmake --build . --config Release -j 4
 
       - name: Package binaries and CUDA runtime DLLs
